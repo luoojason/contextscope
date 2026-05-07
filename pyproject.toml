@@ -1,0 +1,39 @@
+[project]
+name = "contextscope"
+version = "0.1.0"
+description = "Attention-level diagnostics for LLM context windows."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/luoojason/contextscope"
+Repository = "https://github.com/luoojason/contextscope"
+
+[project.optional-dependencies]
+hf        = ["torch>=2.1", "transformers>=4.46"]
+openai    = ["openai>=1.40"]
+anthropic = ["anthropic>=0.34"]
+all       = ["contextscope[hf,openai,anthropic]"]
+dev       = ["pytest>=8.0", "pytest-mock", "respx>=0.22", "ruff>=0.5", "httpx>=0.27"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+markers = ["slow: tests that load large HF models or hit live APIs"]
+addopts = "-m 'not slow'"
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP"]
+ignore = ["E501"]
