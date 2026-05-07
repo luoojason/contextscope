@@ -102,14 +102,16 @@ def _extract_text(response) -> str:
         return ""
 
 
+def _context_token_count(kwargs: dict) -> int:
+    messages = kwargs.get("messages", [])
+    chars = sum(len(str(m.get("content", ""))) for m in messages)
+    if "system" in kwargs and kwargs["system"]:
+        chars += len(str(kwargs["system"]))
+    return max(1, chars // 4)
+
+
 def _minimal_diagnostics(response, kwargs: dict, thresholds: Thresholds) -> Diagnostics:
     """Return minimal diagnostics when perturbation_probe is False."""
-    has_system = "system" in kwargs and bool(kwargs["system"])
-    messages = kwargs.get("messages", [])
-    context_chars = sum(len(str(m.get("content", ""))) for m in messages)
-    if has_system:
-        context_chars += len(str(kwargs["system"]))
-
     return Diagnostics(
         lost_system_prompt=None,
         recency_bias=0.0,
@@ -119,7 +121,7 @@ def _minimal_diagnostics(response, kwargs: dict, thresholds: Thresholds) -> Diag
         warnings=[],
         provider="anthropic",
         method="perturbation",
-        context_token_count=max(1, context_chars // 4),
+        context_token_count=_context_token_count(kwargs),
         model_name=kwargs.get("model", "anthropic-unknown"),
     )
 
@@ -149,11 +151,6 @@ def _compute_perturbation_diagnostics(
 
     all_warnings: list[Warning] = lsp_warnings + rb_warnings + iec_warnings
 
-    messages = kwargs.get("messages", [])
-    context_chars = sum(len(str(m.get("content", ""))) for m in messages)
-    if has_system:
-        context_chars += len(str(kwargs["system"]))
-
     return Diagnostics(
         lost_system_prompt=lsp_score,
         recency_bias=rb_score,
@@ -163,7 +160,7 @@ def _compute_perturbation_diagnostics(
         warnings=all_warnings,
         provider="anthropic",
         method="perturbation",
-        context_token_count=max(1, context_chars // 4),
+        context_token_count=_context_token_count(kwargs),
         model_name=kwargs.get("model", "anthropic-unknown"),
     )
 

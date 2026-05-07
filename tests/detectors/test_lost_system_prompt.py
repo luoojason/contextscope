@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from contextscope.config import Thresholds
 from contextscope.detectors._segments import compute_segments
+from contextscope.detectors._utils import _edit_distance
+from contextscope.detectors._utils import text_similarity as _text_similarity
 from contextscope.detectors.lost_system_prompt import (
-    _edit_distance,
-    _text_similarity,
     score_lost_system_prompt_attention,
     score_lost_system_prompt_perturbation,
 )

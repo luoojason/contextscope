@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from contextscope.config import DEFAULT_THRESHOLDS, Thresholds
 from contextscope.detectors._segments import Segments
+from contextscope.detectors._utils import text_similarity
 from contextscope.diagnostics import Warning
 
 
@@ -69,7 +70,7 @@ def score_lost_system_prompt_perturbation(
     Returns:
         (score, warnings) where score ≈ 1 means system prompt was fully ignored.
     """
-    score = _text_similarity(baseline_text, no_system_text)
+    score = text_similarity(baseline_text, no_system_text)
 
     evidence = {"output_similarity": score}
 
@@ -101,28 +102,3 @@ def _make_warnings(
     if score >= warn_threshold:
         return [Warning(code=code, severity="warn", message=msg, evidence=evidence)]  # type: ignore[arg-type]
     return []
-
-
-def _text_similarity(a: str, b: str) -> float:
-    """Normalized character-level similarity via edit distance (first 300 chars)."""
-    a, b = a[:300], b[:300]
-    if not a and not b:
-        return 1.0
-    if not a or not b:
-        return 0.0
-    max_len = max(len(a), len(b))
-    return 1.0 - _edit_distance(a, b) / max_len
-
-
-def _edit_distance(a: str, b: str) -> int:
-    """Wagner-Fischer DP edit distance."""
-    m, n = len(a), len(b)
-    dp = list(range(n + 1))
-    for i in range(1, m + 1):
-        prev = dp[0]
-        dp[0] = i
-        for j in range(1, n + 1):
-            temp = dp[j]
-            dp[j] = prev if a[i - 1] == b[j - 1] else 1 + min(prev, dp[j], dp[j - 1])
-            prev = temp
-    return dp[n]
